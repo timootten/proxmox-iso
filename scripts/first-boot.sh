@@ -181,7 +181,11 @@ shell_setup() {
     chmod 755 /usr/local/bin/dynamic-motd
     cat > /etc/profile.d/99-andotta-motd.sh <<'MOTD'
 case $- in
-    *i*) [ -x /usr/local/bin/dynamic-motd ] && /usr/local/bin/dynamic-motd ;;
+    *i*)
+        if [ -t 1 ] && [ ! -e "$HOME/.hushlogin" ] && [ -x /usr/local/bin/dynamic-motd ]; then
+            /usr/local/bin/dynamic-motd || :
+        fi
+        ;;
 esac
 MOTD
     : > /etc/motd

@@ -24,14 +24,10 @@ if [ $# -ne 1 ]; then
     echo "Usage: $0 <config_file>"
     echo ""
     echo "Examples:"
-    echo "  $0 configs/debian-13.conf"
-    echo "  $0 configs/ubuntu-24.04.conf"
-    echo "  $0 configs/customs/debian-13-docker.conf"
+    echo "  $0 configs/en/debian-13.conf"
+    echo "  $0 configs/de/ubuntu-24.04.conf"
     echo ""
-    echo "Available configs:"
-    echo "  Base templates:   configs/*.conf"
-    echo "  Custom templates: configs/customs/*.conf"
-    echo "  Examples:         configs/examples/*.conf"
+    echo "Available configs: configs/<lang>/*.conf"
     exit 1
 fi
 
@@ -275,18 +271,6 @@ echo "# Custom aliases" >> /root/.bashrc
 echo "alias ll='ls -lah'" >> /root/.bashrc
 echo "alias update='apt update && apt upgrade -y'" >> /root/.bashrc
 echo "alias clean='apt autoremove -y && apt autoclean'" >> /root/.bashrc
-echo "" >> /root/.bashrc
-echo "# Show dynamic MOTD on interactive login shells only (never for scp, rsync or ssh commands)" >> /root/.bashrc
-echo 'if [[ $- == *i* ]] && shopt -q login_shell && [ -x /usr/local/bin/dynamic-motd ]; then' >> /root/.bashrc
-echo '    /usr/local/bin/dynamic-motd' >> /root/.bashrc
-echo 'fi' >> /root/.bashrc
-
-# Also add to skel for new users
-echo "" >> /etc/skel/.bashrc
-echo "# Show dynamic MOTD on interactive login shells only (never for scp, rsync or ssh commands)" >> /etc/skel/.bashrc
-echo 'if [[ $- == *i* ]] && shopt -q login_shell && [ -x /usr/local/bin/dynamic-motd ]; then' >> /etc/skel/.bashrc
-echo '    /usr/local/bin/dynamic-motd' >> /etc/skel/.bashrc
-echo 'fi' >> /etc/skel/.bashrc
 BASHRC_EOF
     chmod +x "$bashrc_script"
     
@@ -302,6 +286,18 @@ MOTD_SCRIPT_PLACEHOLDER
 DYNAMIC_MOTD_SCRIPT
 
 chmod +x /usr/local/bin/dynamic-motd
+
+# Show the banner from the system login profile, including for existing cloud users.
+mkdir -p /etc/profile.d
+cat > /etc/profile.d/99-andotta-motd.sh <<'MOTD_PROFILE'
+case $- in
+    *i*)
+        if [ -t 1 ] && [ ! -e "$HOME/.hushlogin" ] && [ -x /usr/local/bin/dynamic-motd ]; then
+            /usr/local/bin/dynamic-motd || :
+        fi
+        ;;
+esac
+MOTD_PROFILE
 
 # Clear static MOTD
 > /etc/motd

@@ -127,7 +127,7 @@ check "dnsmasq runs, serves no DNS and hands the public resolvers to the VMs" 's
 check "only one kernel is installed and it is the running one" '[ "$(ls /boot/vmlinuz-* | wc -l)" = 1 ] && [ "/boot/vmlinuz-$(uname -r)" = "$(ls /boot/vmlinuz-*)" ]'
 check "tools installed" 'for c in curl wget fastfetch iperf3 btop htop; do command -v $c >/dev/null || exit 1; done'
 check "no pending upgrades" '[ "$(apt-get update -qq >/dev/null 2>&1; apt-get -s dist-upgrade | grep -c "^Inst ")" = 0 ]'
-check "login banner installed" '[ -x /usr/local/bin/dynamic-motd ] && /usr/local/bin/dynamic-motd | grep -q "Welcome to" && [ -f /etc/profile.d/99-andotta-motd.sh ]'
+check "login banner installed" '[ -x /usr/local/bin/dynamic-motd ] && banner=$(/usr/local/bin/dynamic-motd) && grep -q "^ANDOTTA | Proxmox VE " <<< "$banner" && grep -q "^RAM .*%" <<< "$banner" && [ -f /etc/profile.d/99-andotta-motd.sh ]'
 check "custom prompt for root" 'bash -ic "echo \$PS1" 2>/dev/null | grep -q "38;5;1m"'
 check "private IPv6 on vmbr1" 'ip -6 addr show vmbr1 | grep -q "fd10:10::1/64"'
 check "NAT66 rule for vmbr1" 'ip6tables -t nat -S POSTROUTING | grep -q "fd10:10::/64.*MASQUERADE"'

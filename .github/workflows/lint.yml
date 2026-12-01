@@ -18,3 +18,5 @@ jobs:
         run: |
           shellcheck scripts/*.sh
           shellcheck --severity=error templates/generate-template.sh templates/motd.sh
+      - name: Test login banner
+        run: bash scripts/test-motd.sh
