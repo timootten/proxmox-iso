@@ -79,10 +79,10 @@ The generator is in `templates/` (`generate-template.sh`, `global.conf`, `motd.s
 |---|---|
 | `none` | nothing |
 | `minimal` | Debian 13 |
-| `standard` | Debian 13, Ubuntu 26.04, Debian 13 with Docker (`templates/sets.env`) |
+| `standard` | Debian 13 and Ubuntu 26.04 (`templates/sets.env`) |
 | `all` | every config in `templates/configs/<lang>/` |
 
-`TEMPLATES` in `config/server.env` adds single names, for example `fedora-45 rocky-9`. Available: `debian-12`, `debian-13`, `ubuntu-22.04`, `ubuntu-24.04`, `ubuntu-26.04`, `fedora-45`, `rocky-9`, `almalinux-9`, `archlinux`, `customs/debian-13-docker`.
+`TEMPLATES` in `config/server.env` adds single names, for example `fedora-45 rocky-9`. Available: `debian-12`, `debian-13`, `ubuntu-22.04`, `ubuntu-24.04`, `ubuntu-26.04`, `fedora-45`, `rocky-9`, `almalinux-9`, `archlinux`.
 
 Templates use qcow2 on directory storage (`vps`) or ZFS volumes (`baremetal`). They sit on the private bridge `vmbr1` (IPv4 by DHCP, IPv6 by router advertisement) and carry your SSH key and all four name servers as cloud-init DNS settings (`1.1.1.1`, `8.8.8.8`, Cloudflare and Google IPv6), so a clone can be started and used right away:
 
@@ -93,7 +93,11 @@ qm start 100
 
 Full independent copy: add `--full`. The VM gets `10.10.0.x` and an `fd10:10::` address, `ssh root@<address>` from the host works with your key.
 
-**Auto update:** with `TEMPLATE_AUTO_REFRESH=true` a monthly timer rebuilds the templates from the current cloud images. Templates with linked clones are kept, so use full clones. The list is in `/etc/default/template-refresh`, run it by hand with `/usr/local/sbin/refresh-templates`. The MOTD banner (Andotta) is `templates/motd.sh`.
+**Auto update:** with `TEMPLATE_AUTO_REFRESH=true` a monthly timer rebuilds the templates from the current cloud images. Templates with linked clones are kept, so use full clones. The list is in `/etc/default/template-refresh`, run it by hand with `/usr/local/sbin/refresh-templates`.
+
+**Application provisioning:** Start with a clean VM, use cloud-init for initial access, then run a version-controlled Ansible role over SSH for the application. For Docker workloads, install Engine and Compose from the [official APT repository](https://docs.docker.com/engine/install/debian/) inside the VM. Keep Compose definitions and image versions in version control, keep secrets out of the image and repository, and test upgrades and data restores before rolling out changes. Existing templates and VMs are not deleted by changing the build set; retire old application templates separately after checking for linked clones, and remove their entries from `/etc/default/template-refresh` on already-installed hosts.
+
+**Login banner:** Proxmox and guest templates use the same `ANDOTTA | <OS>` layout from `templates/motd.sh`, with local system readings and optional resource links. It runs only for interactive login sessions. `NO_COLOR=1` disables banner colors; users can create `~/.hushlogin` to hide the banner entirely.
 
 ## After the installation
 
