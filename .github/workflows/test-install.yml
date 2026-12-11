@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: sengi-basic-2-ubuntu-2404
     timeout-minutes: 60
     strategy:
       fail-fast: false
