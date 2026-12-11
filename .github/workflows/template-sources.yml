@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   check:
-    runs-on: sengi-basic-2-ubuntu-2404
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
